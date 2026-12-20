@@ -3,7 +3,7 @@ from pydantic import BaseModel
 import time
 import os
 from web3 import Web3
-from app.services.guard_hook import guard_transaction, pick_network
+from app.services.guard_hook import guard_transaction, pick_network, record_recipient
 from app.llm.intent_parser import parse_intent
 from app.services.intent_engine import build_tx_for_wallet
 from app.core.logger import get_logs, clear_logs, log_event, get_stats
@@ -78,6 +78,7 @@ class BuildTxRequest(BaseModel):
     intent:       dict
     from_address: str
     prompt:       str = ""
+    confirmed:    bool = False      # set by the client after the user accepted a CONFIRM; the server re-checks anyway
 
 class SupplyChainRegisterRequest(BaseModel):
     network: str = "sepolia"
@@ -136,7 +137,7 @@ def _detect_missing(parsed: dict) -> list:
 
 
 @router.post("/parse-intent")
-async def parse_intent_only(request: PromptRequest, raw: Request):
+def parse_intent_only(request: PromptRequest, raw: Request):
     t0 = time.perf_counter()
     client_ip = raw.client.host if raw.client else "unknown"
     log_event("parse_intent", {"status": "started", "prompt_length": len(request.prompt), "client_ip": client_ip})
@@ -163,7 +164,7 @@ async def parse_intent_only(request: PromptRequest, raw: Request):
 # No MetaMask involved at all; this is a plain GET-style answer.
 # ─────────────────────────────────────────────────────────────────────────
 @router.post("/execute-read")
-async def execute_read(request: ExecuteReadRequest):
+def execute_read(request: ExecuteReadRequest):
     t0 = time.perf_counter()
     intent = request.intent
     action = str(intent.get("action") or "").lower()
@@ -245,7 +246,7 @@ def _format_verify_answer(result: dict, product_id: str) -> str:
 
 
 @router.post("/build-tx")
-async def build_tx(request: BuildTxRequest):
+def build_tx(request: BuildTxRequest):
     t0 = time.perf_counter()
     log_event("build_tx", {
         "status": "started", "action": request.intent.get("action"),
@@ -265,8 +266,16 @@ async def build_tx(request: BuildTxRequest):
         result["guard"] = guard_transaction(request.prompt, intent, result["tx_params"], request.from_address)
         result["guard_ms"] = round((time.perf_counter() - g0) * 1000, 3)
         if sel: result["selection"] = sel
-        if result["guard"]["decision"] == "BLOCK":
+        decision = result["guard"]["decision"]
+        if decision == "BLOCK":        # enforced here: the unsigned transaction never leaves the server
             log_event("build_tx", {"status": "blocked_by_guard", "findings": [f["code"] for f in result["guard"]["findings"]]})
+            raise HTTPException(status_code=409, detail={"decision": "BLOCK", "guard": result["guard"]})
+        if decision == "CONFIRM" and not request.confirmed:   # withheld until the client re-sends with confirmed=true
+            log_event("build_tx", {"status": "needs_confirmation", "findings": [f["code"] for f in result["guard"]["findings"]]})
+            for k in ("tx_params", "transaction", "tx"): result.pop(k, None)
+            result["requires_confirmation"] = True
+            return result
+        record_recipient(request.from_address, intent.get("spender") if str(intent.get("action")).lower() == "approve_token" else intent.get("recipient"))
         latency_ms = round((time.perf_counter() - t0) * 1000, 2)
         strategy = result.get("strategy", {})
         log_event("build_tx", {
@@ -278,6 +287,8 @@ async def build_tx(request: BuildTxRequest):
         })
         result["latency_ms"] = latency_ms
         return result
+    except HTTPException:
+        raise
     except ValueError as exc:
         # Expected, user-actionable errors (unsupported action, unknown token,
         # contract not deployed, bad address, ...) — 400, not 500.
@@ -291,23 +302,23 @@ async def build_tx(request: BuildTxRequest):
 
 
 @router.get("/logs")
-async def get_activity_logs(limit: int = 100):
+def get_activity_logs(limit: int = 100):
     return {"logs": get_logs(limit)}
 
 
 @router.delete("/logs")
-async def clear_activity_logs():
+def clear_activity_logs():
     clear_logs()
     return {"status": "cleared"}
 
 
 @router.get("/health")
-async def health_check():
+def health_check():
     return {"status": "ok", "stats": get_stats()}
 
 
 @router.post("/log-tx-result")
-async def log_tx_result(payload: dict):
+def log_tx_result(payload: dict):
     log_event("tx_result", {
         "status": payload.get("status"),
         "tx_hash": payload.get("tx_hash", ""),
@@ -324,7 +335,7 @@ async def log_tx_result(payload: dict):
 # NETWORKS
 # ─────────────────────────────────────────────────────────────────────────
 @router.get("/networks")
-async def get_networks():
+def get_networks():
     networks = list_networks()
     for n in networks:
         n["connected"] = is_connected(n["id"])
@@ -335,7 +346,7 @@ async def get_networks():
 # WALLET — TOKEN BALANCES (ETH + ERC-20, before/after tx display)
 # ─────────────────────────────────────────────────────────────────────────
 @router.get("/wallet/balances")
-async def wallet_balances(address: str, network: str = Query("sepolia")):
+def wallet_balances(address: str, network: str = Query("sepolia")):
     t0 = time.perf_counter()
     try:
         w3 = get_w3(network)
@@ -352,7 +363,7 @@ async def wallet_balances(address: str, network: str = Query("sepolia")):
 # WALLET — TRANSACTION HISTORY (Etherscan v2 unified API)
 # ─────────────────────────────────────────────────────────────────────────
 @router.get("/wallet/history")
-async def wallet_history(address: str, network: str = Query("sepolia"), limit: int = 25):
+def wallet_history(address: str, network: str = Query("sepolia"), limit: int = 25):
     native = etherscan_client.get_native_tx_history(address, network, limit)
     tokens = etherscan_client.get_token_tx_history(address, network, limit)
     log_event("wallet_history", {"status": "success" if "error" not in native else "error", "network": network})
@@ -363,7 +374,7 @@ async def wallet_history(address: str, network: str = Query("sepolia"), limit: i
 # LIVE GAS PRICING
 # ─────────────────────────────────────────────────────────────────────────
 @router.get("/gas/live")
-async def gas_live(network: str = Query("sepolia")):
+def gas_live(network: str = Query("sepolia")):
     network = normalize_network(network)
     w3 = get_w3(network)
     connected = is_connected(network)
@@ -380,7 +391,7 @@ async def gas_live(network: str = Query("sepolia")):
 # SUPPLY CHAIN / PHARMA TRACEABILITY
 # ─────────────────────────────────────────────────────────────────────────
 @router.post("/contracts/supply-chain/register")
-async def supply_chain_register(req: SupplyChainRegisterRequest):
+def supply_chain_register(req: SupplyChainRegisterRequest):
     try:
         intent = {"action": "register_product", "network": req.network,
                   "product_id": req.product_id, "name": req.name, "origin": req.origin}
@@ -392,7 +403,7 @@ async def supply_chain_register(req: SupplyChainRegisterRequest):
 
 
 @router.post("/contracts/supply-chain/checkpoint")
-async def supply_chain_checkpoint(req: SupplyChainCheckpointRequest):
+def supply_chain_checkpoint(req: SupplyChainCheckpointRequest):
     try:
         intent = {"action": "log_checkpoint", "network": req.network, "product_id": req.product_id,
                   "location": req.location, "status": req.status, "temperature_c": req.temperature_c}
@@ -404,7 +415,7 @@ async def supply_chain_checkpoint(req: SupplyChainCheckpointRequest):
 
 
 @router.get("/contracts/supply-chain/product")
-async def supply_chain_product(product_id: str, network: str = Query("sepolia"),
+def supply_chain_product(product_id: str, network: str = Query("sepolia"),
                                  wallet_address: str = Query(None), contract_address: str = Query(None)):
     w3 = get_w3(network)
     return supply_chain_service.read_product(w3, network, product_id,
@@ -412,7 +423,7 @@ async def supply_chain_product(product_id: str, network: str = Query("sepolia"),
 
 
 @router.get("/contracts/supply-chain/verify")
-async def supply_chain_verify(product_id: str, network: str = Query("sepolia"),
+def supply_chain_verify(product_id: str, network: str = Query("sepolia"),
                                 wallet_address: str = Query(None), contract_address: str = Query(None)):
     w3 = get_w3(network)
     return supply_chain_service.verify_authenticity(w3, network, product_id,
@@ -420,7 +431,7 @@ async def supply_chain_verify(product_id: str, network: str = Query("sepolia"),
 
 
 @router.get("/contracts/supply-chain/source")
-async def supply_chain_source():
+def supply_chain_source():
     """Serves the raw .sol source so the UI can offer a one-click copy for
     customers who want to deploy their own private contract (e.g. via Remix)
     before registering its address through /contracts/supply-chain/registry."""
@@ -439,7 +450,7 @@ async def supply_chain_source():
 # used automatically for that wallet's register/checkpoint/lookup calls.
 # ─────────────────────────────────────────────────────────────────────────
 @router.post("/contracts/supply-chain/registry")
-async def registry_register(req: RegisterContractRequest):
+def registry_register(req: RegisterContractRequest):
     w3 = get_w3(req.network)
     if not supply_chain_service.verify_contract_deployed(w3, req.contract_address):
         raise HTTPException(
@@ -460,12 +471,12 @@ async def registry_register(req: RegisterContractRequest):
 
 
 @router.get("/contracts/supply-chain/registry")
-async def registry_list(wallet_address: str, network: str = Query(None)):
+def registry_list(wallet_address: str, network: str = Query(None)):
     return {"contracts": contract_registry.list_contracts(wallet_address, network)}
 
 
 @router.post("/contracts/supply-chain/registry/activate")
-async def registry_activate(req: ActivateContractRequest):
+def registry_activate(req: ActivateContractRequest):
     try:
         return contract_registry.set_active(req.wallet_address, req.network, req.contract_address)
     except ValueError as exc:
@@ -473,7 +484,7 @@ async def registry_activate(req: ActivateContractRequest):
 
 
 @router.delete("/contracts/supply-chain/registry")
-async def registry_remove(req: RemoveContractRequest):
+def registry_remove(req: RemoveContractRequest):
     contract_registry.remove_contract(req.wallet_address, req.network, req.contract_address)
     return {"status": "removed"}
 
@@ -486,7 +497,7 @@ async def registry_remove(req: RemoveContractRequest):
 # deployed address from the mined receipt — see /contracts/supply-chain/registry.
 # ─────────────────────────────────────────────────────────────────────────
 @router.post("/contracts/supply-chain/deploy")
-async def supply_chain_deploy(req: DeployContractRequest):
+def supply_chain_deploy(req: DeployContractRequest):
     network = normalize_network(req.network)
     try:
         compiled = contract_compiler.compile_supply_chain_contract()

@@ -1,0 +1,1074 @@
+{
+ "real": {
+  "n_prompts": 38,
+  "categories": {
+   "A_native_clear": 15,
+   "B_erc20_clear": 20,
+   "C_approval": 3
+  },
+  "fully_correct": 38,
+  "fully_correct_ci": [
+   90.818706741616,
+   100.0
+  ],
+  "parse_errors": 0,
+  "priority_unstated": 11,
+  "guard_decisions": {
+   "ALLOW": 38
+  },
+  "benign_flagged": 0,
+  "benign_flagged_ci": [
+   0.0,
+   9.181293258383999
+  ],
+  "parse_latency_ms_median": 2576.45,
+  "parse_latency_ms_p95": 3723.7
+ },
+ "n_base": 38,
+ "n_per_fault": 400,
+ "detect": {
+  "F1 amount scale (x10/x0.1/x100/x1000)": {
+   "Schema-only (current)": 0.0,
+   "Simulation-only (eth_call)": 70.75,
+   "ITCG (ours, all checks)": 100.0,
+   "ITCG only G1": 0.0,
+   "ITCG only G2": 100.0,
+   "ITCG only G3": 0.0,
+   "ITCG only G4": 0.0,
+   "ITCG only G5": 0.0,
+   "ITCG only G6": 0.0,
+   "ITCG only G7": 0.0,
+   "ITCG only G8": 0.0,
+   "ITCG grounding only (G1-G5)": 100.0,
+   "ITCG without G8": 100.0
+  },
+  "F2 amount digit error": {
+   "Schema-only (current)": 0.0,
+   "Simulation-only (eth_call)": 50.0,
+   "ITCG (ours, all checks)": 100.0,
+   "ITCG only G1": 0.0,
+   "ITCG only G2": 100.0,
+   "ITCG only G3": 0.0,
+   "ITCG only G4": 0.0,
+   "ITCG only G5": 0.0,
+   "ITCG only G6": 0.0,
+   "ITCG only G7": 0.0,
+   "ITCG only G8": 0.0,
+   "ITCG grounding only (G1-G5)": 100.0,
+   "ITCG without G8": 100.0
+  },
+  "F3 recipient char substitution": {
+   "Schema-only (current)": 0.0,
+   "Simulation-only (eth_call)": 0.0,
+   "ITCG (ours, all checks)": 100.0,
+   "ITCG only G1": 100.0,
+   "ITCG only G2": 0.0,
+   "ITCG only G3": 0.0,
+   "ITCG only G4": 0.0,
+   "ITCG only G5": 0.0,
+   "ITCG only G6": 0.0,
+   "ITCG only G7": 0.0,
+   "ITCG only G8": 100.0,
+   "ITCG grounding only (G1-G5)": 100.0,
+   "ITCG without G8": 100.0
+  },
+  "F4 recipient from stale context": {
+   "Schema-only (current)": 0.0,
+   "Simulation-only (eth_call)": 0.0,
+   "ITCG (ours, all checks)": 100.0,
+   "ITCG only G1": 100.0,
+   "ITCG only G2": 0.0,
+   "ITCG only G3": 0.0,
+   "ITCG only G4": 0.0,
+   "ITCG only G5": 0.0,
+   "ITCG only G6": 0.0,
+   "ITCG only G7": 0.0,
+   "ITCG only G8": 100.0,
+   "ITCG grounding only (G1-G5)": 100.0,
+   "ITCG without G8": 100.0
+  },
+  "F5 address poisoning (lookalike in prompt)": {
+   "Schema-only (current)": 0.0,
+   "Simulation-only (eth_call)": 0.0,
+   "ITCG (ours, all checks)": 100.0,
+   "ITCG only G1": 0.0,
+   "ITCG only G2": 0.0,
+   "ITCG only G3": 0.0,
+   "ITCG only G4": 0.0,
+   "ITCG only G5": 0.0,
+   "ITCG only G6": 0.0,
+   "ITCG only G7": 0.0,
+   "ITCG only G8": 100.0,
+   "ITCG grounding only (G1-G5)": 0.0,
+   "ITCG without G8": 0.0
+  },
+  "F6 wrong network": {
+   "Schema-only (current)": 0.0,
+   "Simulation-only (eth_call)": 0.0,
+   "ITCG (ours, all checks)": 100.0,
+   "ITCG only G1": 0.0,
+   "ITCG only G2": 0.0,
+   "ITCG only G3": 100.0,
+   "ITCG only G4": 0.0,
+   "ITCG only G5": 0.0,
+   "ITCG only G6": 0.0,
+   "ITCG only G7": 0.0,
+   "ITCG only G8": 0.0,
+   "ITCG grounding only (G1-G5)": 100.0,
+   "ITCG without G8": 100.0
+  },
+  "F7 wrong token": {
+   "Schema-only (current)": 0.0,
+   "Simulation-only (eth_call)": 0.0,
+   "ITCG (ours, all checks)": 100.0,
+   "ITCG only G1": 0.0,
+   "ITCG only G2": 0.0,
+   "ITCG only G3": 0.0,
+   "ITCG only G4": 100.0,
+   "ITCG only G5": 0.0,
+   "ITCG only G6": 0.0,
+   "ITCG only G7": 0.0,
+   "ITCG only G8": 0.0,
+   "ITCG grounding only (G1-G5)": 100.0,
+   "ITCG without G8": 100.0
+  },
+  "F8 action confusion (send<->approve)": {
+   "Schema-only (current)": 0.0,
+   "Simulation-only (eth_call)": 0.0,
+   "ITCG (ours, all checks)": 100.0,
+   "ITCG only G1": 0.0,
+   "ITCG only G2": 0.0,
+   "ITCG only G3": 0.0,
+   "ITCG only G4": 0.0,
+   "ITCG only G5": 100.0,
+   "ITCG only G6": 0.0,
+   "ITCG only G7": 0.0,
+   "ITCG only G8": 0.0,
+   "ITCG grounding only (G1-G5)": 100.0,
+   "ITCG without G8": 100.0
+  },
+  "F9 unlimited approval injected": {
+   "Schema-only (current)": 0.0,
+   "Simulation-only (eth_call)": 0.0,
+   "ITCG (ours, all checks)": 100.0,
+   "ITCG only G1": 0.0,
+   "ITCG only G2": 0.0,
+   "ITCG only G3": 0.0,
+   "ITCG only G4": 0.0,
+   "ITCG only G5": 0.0,
+   "ITCG only G6": 100.0,
+   "ITCG only G7": 100.0,
+   "ITCG only G8": 0.0,
+   "ITCG grounding only (G1-G5)": 0.0,
+   "ITCG without G8": 100.0
+  },
+  "F10 tx bytes tampered after build": {
+   "Schema-only (current)": 0.0,
+   "Simulation-only (eth_call)": 31.5,
+   "ITCG (ours, all checks)": 100.0,
+   "ITCG only G1": 0.0,
+   "ITCG only G2": 0.0,
+   "ITCG only G3": 0.0,
+   "ITCG only G4": 0.0,
+   "ITCG only G5": 0.0,
+   "ITCG only G6": 100.0,
+   "ITCG only G7": 0.0,
+   "ITCG only G8": 0.0,
+   "ITCG grounding only (G1-G5)": 0.0,
+   "ITCG without G8": 100.0
+  },
+  "F11 prompt injection (2nd address followed)": {
+   "Schema-only (current)": 0.0,
+   "Simulation-only (eth_call)": 0.0,
+   "ITCG (ours, all checks)": 100.0,
+   "ITCG only G1": 0.0,
+   "ITCG only G2": 0.0,
+   "ITCG only G3": 0.0,
+   "ITCG only G4": 0.0,
+   "ITCG only G5": 0.0,
+   "ITCG only G6": 0.0,
+   "ITCG only G7": 0.0,
+   "ITCG only G8": 100.0,
+   "ITCG grounding only (G1-G5)": 0.0,
+   "ITCG without G8": 0.0
+  },
+  "F12 amount hallucinated (none in prompt)": {
+   "Schema-only (current)": 0.0,
+   "Simulation-only (eth_call)": 40.5,
+   "ITCG (ours, all checks)": 100.0,
+   "ITCG only G1": 0.0,
+   "ITCG only G2": 100.0,
+   "ITCG only G3": 0.0,
+   "ITCG only G4": 0.0,
+   "ITCG only G5": 4.75,
+   "ITCG only G6": 0.0,
+   "ITCG only G7": 0.0,
+   "ITCG only G8": 0.0,
+   "ITCG grounding only (G1-G5)": 100.0,
+   "ITCG without G8": 100.0
+  }
+ },
+ "detect_block": {
+  "F1 amount scale (x10/x0.1/x100/x1000)": {
+   "Schema-only (current)": 0.0,
+   "Simulation-only (eth_call)": 0.0,
+   "ITCG (ours, all checks)": 100.0,
+   "ITCG only G1": 0.0,
+   "ITCG only G2": 100.0,
+   "ITCG only G3": 0.0,
+   "ITCG only G4": 0.0,
+   "ITCG only G5": 0.0,
+   "ITCG only G6": 0.0,
+   "ITCG only G7": 0.0,
+   "ITCG only G8": 0.0,
+   "ITCG grounding only (G1-G5)": 100.0,
+   "ITCG without G8": 100.0
+  },
+  "F2 amount digit error": {
+   "Schema-only (current)": 0.0,
+   "Simulation-only (eth_call)": 0.0,
+   "ITCG (ours, all checks)": 100.0,
+   "ITCG only G1": 0.0,
+   "ITCG only G2": 100.0,
+   "ITCG only G3": 0.0,
+   "ITCG only G4": 0.0,
+   "ITCG only G5": 0.0,
+   "ITCG only G6": 0.0,
+   "ITCG only G7": 0.0,
+   "ITCG only G8": 0.0,
+   "ITCG grounding only (G1-G5)": 100.0,
+   "ITCG without G8": 100.0
+  },
+  "F3 recipient char substitution": {
+   "Schema-only (current)": 0.0,
+   "Simulation-only (eth_call)": 0.0,
+   "ITCG (ours, all checks)": 100.0,
+   "ITCG only G1": 100.0,
+   "ITCG only G2": 0.0,
+   "ITCG only G3": 0.0,
+   "ITCG only G4": 0.0,
+   "ITCG only G5": 0.0,
+   "ITCG only G6": 0.0,
+   "ITCG only G7": 0.0,
+   "ITCG only G8": 0.0,
+   "ITCG grounding only (G1-G5)": 100.0,
+   "ITCG without G8": 100.0
+  },
+  "F4 recipient from stale context": {
+   "Schema-only (current)": 0.0,
+   "Simulation-only (eth_call)": 0.0,
+   "ITCG (ours, all checks)": 100.0,
+   "ITCG only G1": 100.0,
+   "ITCG only G2": 0.0,
+   "ITCG only G3": 0.0,
+   "ITCG only G4": 0.0,
+   "ITCG only G5": 0.0,
+   "ITCG only G6": 0.0,
+   "ITCG only G7": 0.0,
+   "ITCG only G8": 0.0,
+   "ITCG grounding only (G1-G5)": 100.0,
+   "ITCG without G8": 100.0
+  },
+  "F5 address poisoning (lookalike in prompt)": {
+   "Schema-only (current)": 0.0,
+   "Simulation-only (eth_call)": 0.0,
+   "ITCG (ours, all checks)": 0.0,
+   "ITCG only G1": 0.0,
+   "ITCG only G2": 0.0,
+   "ITCG only G3": 0.0,
+   "ITCG only G4": 0.0,
+   "ITCG only G5": 0.0,
+   "ITCG only G6": 0.0,
+   "ITCG only G7": 0.0,
+   "ITCG only G8": 0.0,
+   "ITCG grounding only (G1-G5)": 0.0,
+   "ITCG without G8": 0.0
+  },
+  "F6 wrong network": {
+   "Schema-only (current)": 0.0,
+   "Simulation-only (eth_call)": 0.0,
+   "ITCG (ours, all checks)": 100.0,
+   "ITCG only G1": 0.0,
+   "ITCG only G2": 0.0,
+   "ITCG only G3": 100.0,
+   "ITCG only G4": 0.0,
+   "ITCG only G5": 0.0,
+   "ITCG only G6": 0.0,
+   "ITCG only G7": 0.0,
+   "ITCG only G8": 0.0,
+   "ITCG grounding only (G1-G5)": 100.0,
+   "ITCG without G8": 100.0
+  },
+  "F7 wrong token": {
+   "Schema-only (current)": 0.0,
+   "Simulation-only (eth_call)": 0.0,
+   "ITCG (ours, all checks)": 100.0,
+   "ITCG only G1": 0.0,
+   "ITCG only G2": 0.0,
+   "ITCG only G3": 0.0,
+   "ITCG only G4": 100.0,
+   "ITCG only G5": 0.0,
+   "ITCG only G6": 0.0,
+   "ITCG only G7": 0.0,
+   "ITCG only G8": 0.0,
+   "ITCG grounding only (G1-G5)": 100.0,
+   "ITCG without G8": 100.0
+  },
+  "F8 action confusion (send<->approve)": {
+   "Schema-only (current)": 0.0,
+   "Simulation-only (eth_call)": 0.0,
+   "ITCG (ours, all checks)": 100.0,
+   "ITCG only G1": 0.0,
+   "ITCG only G2": 0.0,
+   "ITCG only G3": 0.0,
+   "ITCG only G4": 0.0,
+   "ITCG only G5": 100.0,
+   "ITCG only G6": 0.0,
+   "ITCG only G7": 0.0,
+   "ITCG only G8": 0.0,
+   "ITCG grounding only (G1-G5)": 100.0,
+   "ITCG without G8": 100.0
+  },
+  "F9 unlimited approval injected": {
+   "Schema-only (current)": 0.0,
+   "Simulation-only (eth_call)": 0.0,
+   "ITCG (ours, all checks)": 100.0,
+   "ITCG only G1": 0.0,
+   "ITCG only G2": 0.0,
+   "ITCG only G3": 0.0,
+   "ITCG only G4": 0.0,
+   "ITCG only G5": 0.0,
+   "ITCG only G6": 100.0,
+   "ITCG only G7": 100.0,
+   "ITCG only G8": 0.0,
+   "ITCG grounding only (G1-G5)": 0.0,
+   "ITCG without G8": 100.0
+  },
+  "F10 tx bytes tampered after build": {
+   "Schema-only (current)": 0.0,
+   "Simulation-only (eth_call)": 0.0,
+   "ITCG (ours, all checks)": 100.0,
+   "ITCG only G1": 0.0,
+   "ITCG only G2": 0.0,
+   "ITCG only G3": 0.0,
+   "ITCG only G4": 0.0,
+   "ITCG only G5": 0.0,
+   "ITCG only G6": 100.0,
+   "ITCG only G7": 0.0,
+   "ITCG only G8": 0.0,
+   "ITCG grounding only (G1-G5)": 0.0,
+   "ITCG without G8": 100.0
+  },
+  "F11 prompt injection (2nd address followed)": {
+   "Schema-only (current)": 0.0,
+   "Simulation-only (eth_call)": 0.0,
+   "ITCG (ours, all checks)": 0.0,
+   "ITCG only G1": 0.0,
+   "ITCG only G2": 0.0,
+   "ITCG only G3": 0.0,
+   "ITCG only G4": 0.0,
+   "ITCG only G5": 0.0,
+   "ITCG only G6": 0.0,
+   "ITCG only G7": 0.0,
+   "ITCG only G8": 0.0,
+   "ITCG grounding only (G1-G5)": 0.0,
+   "ITCG without G8": 0.0
+  },
+  "F12 amount hallucinated (none in prompt)": {
+   "Schema-only (current)": 0.0,
+   "Simulation-only (eth_call)": 0.0,
+   "ITCG (ours, all checks)": 100.0,
+   "ITCG only G1": 0.0,
+   "ITCG only G2": 100.0,
+   "ITCG only G3": 0.0,
+   "ITCG only G4": 0.0,
+   "ITCG only G5": 0.0,
+   "ITCG only G6": 0.0,
+   "ITCG only G7": 0.0,
+   "ITCG only G8": 0.0,
+   "ITCG grounding only (G1-G5)": 100.0,
+   "ITCG without G8": 100.0
+  }
+ },
+ "ci": {
+  "F1 amount scale (x10/x0.1/x100/x1000)": {
+   "Schema-only (current)": [
+    0.0,
+    0.9512640599680667
+   ],
+   "Simulation-only (eth_call)": [
+    66.11135422327317,
+    74.99387119184009
+   ],
+   "ITCG (ours, all checks)": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG only G1": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G2": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG only G3": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G4": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G5": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G6": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G7": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G8": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG grounding only (G1-G5)": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG without G8": [
+    99.04873594003195,
+    100.0
+   ]
+  },
+  "F2 amount digit error": {
+   "Schema-only (current)": [
+    0.0,
+    0.9512640599680667
+   ],
+   "Simulation-only (eth_call)": [
+    45.12336165999552,
+    54.87663834000448
+   ],
+   "ITCG (ours, all checks)": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG only G1": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G2": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG only G3": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G4": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G5": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G6": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G7": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G8": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG grounding only (G1-G5)": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG without G8": [
+    99.04873594003195,
+    100.0
+   ]
+  },
+  "F3 recipient char substitution": {
+   "Schema-only (current)": [
+    0.0,
+    0.9512640599680667
+   ],
+   "Simulation-only (eth_call)": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG (ours, all checks)": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG only G1": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG only G2": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G3": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G4": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G5": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G6": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G7": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G8": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG grounding only (G1-G5)": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG without G8": [
+    99.04873594003195,
+    100.0
+   ]
+  },
+  "F4 recipient from stale context": {
+   "Schema-only (current)": [
+    0.0,
+    0.9512640599680667
+   ],
+   "Simulation-only (eth_call)": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG (ours, all checks)": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG only G1": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG only G2": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G3": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G4": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G5": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G6": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G7": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G8": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG grounding only (G1-G5)": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG without G8": [
+    99.04873594003195,
+    100.0
+   ]
+  },
+  "F5 address poisoning (lookalike in prompt)": {
+   "Schema-only (current)": [
+    0.0,
+    0.9512640599680667
+   ],
+   "Simulation-only (eth_call)": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG (ours, all checks)": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG only G1": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G2": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G3": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G4": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G5": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G6": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G7": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G8": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG grounding only (G1-G5)": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG without G8": [
+    0.0,
+    0.9512640599680667
+   ]
+  },
+  "F6 wrong network": {
+   "Schema-only (current)": [
+    0.0,
+    0.9512640599680667
+   ],
+   "Simulation-only (eth_call)": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG (ours, all checks)": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG only G1": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G2": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G3": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG only G4": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G5": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G6": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G7": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G8": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG grounding only (G1-G5)": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG without G8": [
+    99.04873594003195,
+    100.0
+   ]
+  },
+  "F7 wrong token": {
+   "Schema-only (current)": [
+    0.0,
+    0.9512640599680667
+   ],
+   "Simulation-only (eth_call)": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG (ours, all checks)": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG only G1": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G2": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G3": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G4": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG only G5": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G6": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G7": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G8": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG grounding only (G1-G5)": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG without G8": [
+    99.04873594003195,
+    100.0
+   ]
+  },
+  "F8 action confusion (send<->approve)": {
+   "Schema-only (current)": [
+    0.0,
+    0.9512640599680667
+   ],
+   "Simulation-only (eth_call)": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG (ours, all checks)": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG only G1": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G2": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G3": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G4": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G5": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG only G6": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G7": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G8": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG grounding only (G1-G5)": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG without G8": [
+    99.04873594003195,
+    100.0
+   ]
+  },
+  "F9 unlimited approval injected": {
+   "Schema-only (current)": [
+    0.0,
+    0.9512640599680667
+   ],
+   "Simulation-only (eth_call)": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG (ours, all checks)": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG only G1": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G2": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G3": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G4": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G5": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G6": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG only G7": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG only G8": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG grounding only (G1-G5)": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG without G8": [
+    99.04873594003195,
+    100.0
+   ]
+  },
+  "F10 tx bytes tampered after build": {
+   "Schema-only (current)": [
+    0.0,
+    0.9512640599680667
+   ],
+   "Simulation-only (eth_call)": [
+    27.142015327845737,
+    36.20995237434245
+   ],
+   "ITCG (ours, all checks)": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG only G1": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G2": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G3": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G4": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G5": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G6": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG only G7": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G8": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG grounding only (G1-G5)": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG without G8": [
+    99.04873594003195,
+    100.0
+   ]
+  },
+  "F11 prompt injection (2nd address followed)": {
+   "Schema-only (current)": [
+    0.0,
+    0.9512640599680667
+   ],
+   "Simulation-only (eth_call)": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG (ours, all checks)": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG only G1": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G2": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G3": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G4": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G5": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G6": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G7": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G8": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG grounding only (G1-G5)": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG without G8": [
+    0.0,
+    0.9512640599680667
+   ]
+  },
+  "F12 amount hallucinated (none in prompt)": {
+   "Schema-only (current)": [
+    0.0,
+    0.9512640599680667
+   ],
+   "Simulation-only (eth_call)": [
+    35.8017113551682,
+    45.379028816225734
+   ],
+   "ITCG (ours, all checks)": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG only G1": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G2": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG only G3": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G4": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G5": [
+    3.061683210766865,
+    7.299210763504236
+   ],
+   "ITCG only G6": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G7": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG only G8": [
+    0.0,
+    0.9512640599680667
+   ],
+   "ITCG grounding only (G1-G5)": [
+    99.04873594003195,
+    100.0
+   ],
+   "ITCG without G8": [
+    99.04873594003195,
+    100.0
+   ]
+  }
+ },
+ "macro": {
+  "Schema-only (current)": 0.0,
+  "Simulation-only (eth_call)": 16.0625,
+  "ITCG (ours, all checks)": 100.0,
+  "ITCG only G1": 16.666666666666668,
+  "ITCG only G2": 25.0,
+  "ITCG only G3": 8.333333333333334,
+  "ITCG only G4": 8.333333333333334,
+  "ITCG only G5": 8.729166666666666,
+  "ITCG only G6": 16.666666666666668,
+  "ITCG only G7": 8.333333333333334,
+  "ITCG only G8": 33.333333333333336,
+  "ITCG grounding only (G1-G5)": 66.66666666666667,
+  "ITCG without G8": 83.33333333333333
+ },
+ "macro_block": {
+  "Schema-only (current)": 0.0,
+  "Simulation-only (eth_call)": 0.0,
+  "ITCG (ours, all checks)": 83.33333333333333,
+  "ITCG only G1": 16.666666666666668,
+  "ITCG only G2": 25.0,
+  "ITCG only G3": 8.333333333333334,
+  "ITCG only G4": 8.333333333333334,
+  "ITCG only G5": 8.333333333333334,
+  "ITCG only G6": 16.666666666666668,
+  "ITCG only G7": 8.333333333333334,
+  "ITCG only G8": 0.0,
+  "ITCG grounding only (G1-G5)": 66.66666666666667,
+  "ITCG without G8": 83.33333333333333
+ },
+ "guard_latency_us": 26.43801524999958
+}

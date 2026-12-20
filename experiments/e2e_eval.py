@@ -13,7 +13,7 @@ def post(url, body, timeout=60):
     except urllib.error.HTTPError as e: return e.code, {"detail": e.read().decode()[:200]}, (time.perf_counter() - t) * 1000
     except Exception as e: return 0, {"detail": str(e)[:200]}, (time.perf_counter() - t) * 1000
 ap = argparse.ArgumentParser(); ap.add_argument("--api", default="http://127.0.0.1:8000"); ap.add_argument("--wallet", required=True); ap.add_argument("--prompts", default="prompts.csv")
-ap.add_argument("--out", default="e2e_results.csv"); ap.add_argument("--max", type=int, default=15); ap.add_argument("--skip", type=int, default=0); ap.add_argument("--scale", action="store_true"); ap.add_argument("--intent-json"); ap.add_argument("--n", type=int, default=100)
+ap.add_argument("--out", default="e2e_results.csv"); ap.add_argument("--max", type=int, default=15); ap.add_argument("--skip", type=int, default=0); ap.add_argument("--scale", action="store_true"); ap.add_argument("--intent-json"); ap.add_argument("--n", type=int, default=100); ap.add_argument("--prompt", default="")
 a = ap.parse_args()
 if a.scale:
     intent = json.loads(a.intent_json); res = {}
@@ -21,7 +21,7 @@ if a.scale:
         lat, errs, lock = [], [0], threading.Lock(); per = max(1, a.n // conc)
         def w():
             for _ in range(per):
-                s, d, ms = post(a.api + "/build-tx", {"intent": intent, "from_address": a.wallet, "prompt": ""})
+                s, d, ms = post(a.api + "/build-tx", {"intent": intent, "from_address": a.wallet, "prompt": a.prompt})
                 with lock:
                     lat.append(ms); errs[0] += s != 200
         t0 = time.perf_counter(); th = [threading.Thread(target=w) for _ in range(conc)]; [t.start() for t in th]; [t.join() for t in th]; dur = time.perf_counter() - t0

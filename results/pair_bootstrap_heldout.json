@@ -1,0 +1,359 @@
+{
+ "tag": "heldout",
+ "runs": [
+  "20261115T214836"
+ ],
+ "pairs": 42,
+ "per_pair": 300,
+ "B": 2000,
+ "scenarios": {
+  "baseline": {
+   "25.0": {
+    "Fastest + constraints": {
+     "mean_diff": -0.0004638985292404386,
+     "ci95": [
+      -0.0005768705228612256,
+      -0.0003664634667081545
+     ],
+     "pairs_icsm_better": 41,
+     "pairs": 42,
+     "competitor_mean": 0.0005872420937004827,
+     "icsm_mean": 0.0001233435644600441
+    },
+    "Equal-weight + constraints": {
+     "mean_diff": -0.007494916467940452,
+     "ci95": [
+      -0.007795011363420547,
+      -0.007180880056666548
+     ],
+     "pairs_icsm_better": 42,
+     "pairs": 42,
+     "competitor_mean": 0.007618260032400496,
+     "icsm_mean": 0.0001233435644600441
+    },
+    "ICS-LN (log-minmax, initial)": {
+     "mean_diff": -0.01042444229109736,
+     "ci95": [
+      -0.010830892879386012,
+      -0.01000584817359122
+     ],
+     "pairs_icsm_better": 42,
+     "pairs": 42,
+     "competitor_mean": 0.010547785855557405,
+     "icsm_mean": 0.0001233435644600441
+    },
+    "Weighted-sum + constr. (min-max)": {
+     "mean_diff": -0.005228518471273848,
+     "ci95": [
+      -0.005517220845363554,
+      -0.004934256622876235
+     ],
+     "pairs_icsm_better": 42,
+     "pairs": 42,
+     "competitor_mean": 0.005351862035733891,
+     "icsm_mean": 0.0001233435644600441
+    },
+    "TOPSIS + constr.": {
+     "mean_diff": -0.00708164854122876,
+     "ci95": [
+      -0.007384540388406172,
+      -0.0067832690174912435
+     ],
+     "pairs_icsm_better": 42,
+     "pairs": 42,
+     "competitor_mean": 0.007204992105688804,
+     "icsm_mean": 0.0001233435644600441
+    }
+   },
+   "100.0": {
+    "Fastest + constraints": {
+     "mean_diff": -0.0016948216850835058,
+     "ci95": [
+      -0.00199793771916064,
+      -0.0014234791762884334
+     ],
+     "pairs_icsm_better": 42,
+     "pairs": 42,
+     "competitor_mean": 0.003320697089902723,
+     "icsm_mean": 0.0016258754048192174
+    },
+    "Equal-weight + constraints": {
+     "mean_diff": -0.005254142437228591,
+     "ci95": [
+      -0.005580925686342251,
+      -0.004917402675561773
+     ],
+     "pairs_icsm_better": 42,
+     "pairs": 42,
+     "competitor_mean": 0.006880017842047808,
+     "icsm_mean": 0.0016258754048192174
+    },
+    "ICS-LN (log-minmax, initial)": {
+     "mean_diff": -0.006731280867223167,
+     "ci95": [
+      -0.007154640169314894,
+      -0.006308288082788727
+     ],
+     "pairs_icsm_better": 42,
+     "pairs": 42,
+     "competitor_mean": 0.008357156272042384,
+     "icsm_mean": 0.0016258754048192174
+    },
+    "Weighted-sum + constr. (min-max)": {
+     "mean_diff": -0.002588158348826018,
+     "ci95": [
+      -0.0028909857750112258,
+      -0.002314698013323012
+     ],
+     "pairs_icsm_better": 42,
+     "pairs": 42,
+     "competitor_mean": 0.0042140337536452355,
+     "icsm_mean": 0.0016258754048192174
+    },
+    "TOPSIS + constr.": {
+     "mean_diff": -0.0038992074109350425,
+     "ci95": [
+      -0.004211769230020864,
+      -0.0035878700837848367
+     ],
+     "pairs_icsm_better": 42,
+     "pairs": 42,
+     "competitor_mean": 0.00552508281575426,
+     "icsm_mean": 0.0016258754048192174
+    }
+   }
+  },
+  "congestion": {
+   "25.0": {
+    "Fastest + constraints": {
+     "mean_diff": -0.002937760805428591,
+     "ci95": [
+      -0.0033997353864230087,
+      -0.002502578432443175
+     ],
+     "pairs_icsm_better": 42,
+     "pairs": 42,
+     "competitor_mean": 0.003911140300745015,
+     "icsm_mean": 0.0009733794953164242
+    },
+    "Equal-weight + constraints": {
+     "mean_diff": -0.007122604563466522,
+     "ci95": [
+      -0.007614221037965754,
+      -0.006637971678092192
+     ],
+     "pairs_icsm_better": 42,
+     "pairs": 42,
+     "competitor_mean": 0.008095984058782946,
+     "icsm_mean": 0.0009733794953164242
+    },
+    "ICS-LN (log-minmax, initial)": {
+     "mean_diff": -0.008746374506507174,
+     "ci95": [
+      -0.009211578307001008,
+      -0.008296940382438127
+     ],
+     "pairs_icsm_better": 42,
+     "pairs": 42,
+     "competitor_mean": 0.009719754001823597,
+     "icsm_mean": 0.0009733794953164242
+    },
+    "Weighted-sum + constr. (min-max)": {
+     "mean_diff": -0.004315040365208376,
+     "ci95": [
+      -0.004595488094324972,
+      -0.00399958184774816
+     ],
+     "pairs_icsm_better": 42,
+     "pairs": 42,
+     "competitor_mean": 0.0052884198605248,
+     "icsm_mean": 0.0009733794953164242
+    },
+    "TOPSIS + constr.": {
+     "mean_diff": -0.005959964952211074,
+     "ci95": [
+      -0.006321916890857575,
+      -0.005599772620363243
+     ],
+     "pairs_icsm_better": 42,
+     "pairs": 42,
+     "competitor_mean": 0.006933344447527498,
+     "icsm_mean": 0.0009733794953164242
+    }
+   },
+   "100.0": {
+    "Fastest + constraints": {
+     "mean_diff": -0.006272481282351552,
+     "ci95": [
+      -0.007132185512997286,
+      -0.005478810373416749
+     ],
+     "pairs_icsm_better": 42,
+     "pairs": 42,
+     "competitor_mean": 0.010947729419944615,
+     "icsm_mean": 0.004675248137593063
+    },
+    "Equal-weight + constraints": {
+     "mean_diff": -0.004195665612031058,
+     "ci95": [
+      -0.0048583392205477785,
+      -0.003566825779537826
+     ],
+     "pairs_icsm_better": 42,
+     "pairs": 42,
+     "competitor_mean": 0.00887091374962412,
+     "icsm_mean": 0.004675248137593063
+    },
+    "ICS-LN (log-minmax, initial)": {
+     "mean_diff": -0.002949578086357381,
+     "ci95": [
+      -0.0034242732162142213,
+      -0.0024431435263255912
+     ],
+     "pairs_icsm_better": 39,
+     "pairs": 42,
+     "competitor_mean": 0.007624826223950444,
+     "icsm_mean": 0.004675248137593063
+    },
+    "Weighted-sum + constr. (min-max)": {
+     "mean_diff": -0.0003116604176812609,
+     "ci95": [
+      -0.0007086629211837339,
+      0.00010444382150140267
+     ],
+     "pairs_icsm_better": 28,
+     "pairs": 42,
+     "competitor_mean": 0.004986908555274324,
+     "icsm_mean": 0.004675248137593063
+    },
+    "TOPSIS + constr.": {
+     "mean_diff": -0.0010180246547806322,
+     "ci95": [
+      -0.0014538760905268425,
+      -0.0005525500035969688
+     ],
+     "pairs_icsm_better": 31,
+     "pairs": 42,
+     "competitor_mean": 0.005693272792373695,
+     "icsm_mean": 0.004675248137593063
+    }
+   }
+  },
+  "outage": {
+   "25.0": {
+    "Fastest + constraints": {
+     "mean_diff": -0.0009004989811204589,
+     "ci95": [
+      -0.0018470824392372322,
+      -0.00011555179250871635
+     ],
+     "pairs_icsm_better": 38,
+     "pairs": 42,
+     "competitor_mean": 0.012600587188193964,
+     "icsm_mean": 0.011700088207073505
+    },
+    "Equal-weight + constraints": {
+     "mean_diff": -0.005919427887955946,
+     "ci95": [
+      -0.008024961706266195,
+      -0.0036194295493668584
+     ],
+     "pairs_icsm_better": 34,
+     "pairs": 42,
+     "competitor_mean": 0.01761951609502945,
+     "icsm_mean": 0.011700088207073505
+    },
+    "ICS-LN (log-minmax, initial)": {
+     "mean_diff": -0.007835157996660113,
+     "ci95": [
+      -0.010233753673947434,
+      -0.005505009449228255
+     ],
+     "pairs_icsm_better": 37,
+     "pairs": 42,
+     "competitor_mean": 0.019535246203733616,
+     "icsm_mean": 0.011700088207073505
+    },
+    "Weighted-sum + constr. (min-max)": {
+     "mean_diff": -0.003754339260644425,
+     "ci95": [
+      -0.0056654344886483046,
+      -0.0018187836967508634
+     ],
+     "pairs_icsm_better": 29,
+     "pairs": 42,
+     "competitor_mean": 0.01545442746771793,
+     "icsm_mean": 0.011700088207073505
+    },
+    "TOPSIS + constr.": {
+     "mean_diff": -0.00521277294495551,
+     "ci95": [
+      -0.007169509608161158,
+      -0.0031646526516885282
+     ],
+     "pairs_icsm_better": 34,
+     "pairs": 42,
+     "competitor_mean": 0.016912861152029016,
+     "icsm_mean": 0.011700088207073505
+    }
+   },
+   "100.0": {
+    "Fastest + constraints": {
+     "mean_diff": -0.001801047179082679,
+     "ci95": [
+      -0.002745698054656869,
+      -0.0010066429916325008
+     ],
+     "pairs_icsm_better": 40,
+     "pairs": 42,
+     "competitor_mean": 0.014434427572791352,
+     "icsm_mean": 0.012633380393708673
+    },
+    "Equal-weight + constraints": {
+     "mean_diff": -0.004178699267891701,
+     "ci95": [
+      -0.006298799607164017,
+      -0.0019201065369420518
+     ],
+     "pairs_icsm_better": 31,
+     "pairs": 42,
+     "competitor_mean": 0.016812079661600372,
+     "icsm_mean": 0.012633380393708673
+    },
+    "ICS-LN (log-minmax, initial)": {
+     "mean_diff": -0.0048454689922985735,
+     "ci95": [
+      -0.0071817708708994355,
+      -0.0025302803363409523
+     ],
+     "pairs_icsm_better": 32,
+     "pairs": 42,
+     "competitor_mean": 0.017478849386007245,
+     "icsm_mean": 0.012633380393708673
+    },
+    "Weighted-sum + constr. (min-max)": {
+     "mean_diff": -0.0015822180702399448,
+     "ci95": [
+      -0.0034832187877372055,
+      0.00037753098204608134
+     ],
+     "pairs_icsm_better": 29,
+     "pairs": 42,
+     "competitor_mean": 0.014215598463948617,
+     "icsm_mean": 0.012633380393708673
+    },
+    "TOPSIS + constr.": {
+     "mean_diff": -0.0025618301700419013,
+     "ci95": [
+      -0.004490806496897524,
+      -0.0005940583027138915
+     ],
+     "pairs_icsm_better": 29,
+     "pairs": 42,
+     "competitor_mean": 0.015195210563750575,
+     "icsm_mean": 0.012633380393708673
+    }
+   }
+  }
+ }
+}

@@ -144,7 +144,7 @@ def main():
             keep.append(j); done.add((j["id"], j["rep"]))
         with open(rp, "w", encoding="utf-8") as fw:
             for j in keep: fw.write(json.dumps(j, ensure_ascii=False, default=str) + "\n")
-    json.dump(dict(start_utc=datetime.now(timezone.utc).isoformat(), model="gemini-2.5-flash (hardcoded in intent_parser.py)", mock=a.mock, python=sys.version.split()[0],
+    json.dump(dict(start_utc=datetime.now(timezone.utc).isoformat(), model="gemini-3.8-flash (hardcoded in intent_parser.py)", mock=a.mock, python=sys.version.split()[0],
                    platform=platform.platform(), n_prompts=len(rows), repeats=a.repeats, sleep=a.sleep), open(os.path.join(a.out, "run_meta.json"), "w"), indent=1)
     f = open(rp, "a", encoding="utf-8")
     total = len(rows) * a.repeats; k = 0

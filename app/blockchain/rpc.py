@@ -20,13 +20,25 @@ def get_w3(network: str | None = None) -> Web3:
     return _clients[key]
 
 
+import time as _time
+_conn_cache: dict[str, tuple[float, bool]] = {}
+_CONN_TTL_S = 10.0     # probe at most once per 10 s per network (each probe is an RPC round trip)
+
+
 def is_connected(network: str | None = None) -> bool:
+    key = normalize_network(network)
+    hit = _conn_cache.get(key)
+    now = _time.monotonic()
+    if hit and now - hit[0] < _CONN_TTL_S:
+        return hit[1]
     try:
-        return get_w3(network).is_connected()
+        ok = get_w3(network).is_connected()
     except Exception:
-        return False
+        ok = False
+    _conn_cache[key] = (now, ok)
+    return ok
 
 
 def reset_cache() -> None:
     """Useful in tests or after env vars change at runtime."""
-    _clients.clear()
+    _clients.clear(); _conn_cache.clear()

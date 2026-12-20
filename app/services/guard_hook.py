@@ -6,6 +6,8 @@ from app.services.chain_selector import select_chain, ChainCandidate
 # measured median block times (s) from the live collection; blocks-to-inclusion per tier
 BLOCK_TIME_S = {"ethereum": 12.0, "sepolia": 12.0, "polygon": 1.5, "arbitrum": 0.27, "optimism": 2.0, "bsc": 0.45}
 TIER_BLOCKS = {"cheapest": 3, "standard": 2, "fastest": 1}
+SEEN_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "seen_recipients.json")
+STRICT_NEW_RECIPIENT = os.environ.get("ITCG_STRICT_NEW_RECIPIENT", "0") == "1"   # G10 on/off (adds a confirm for every first-time recipient)
 CONTACTS_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "contacts.json")   # optional: {"alice": "0x..", ...}
 
 
@@ -17,6 +19,24 @@ def _address_book(wallet: str | None):
         return []
 
 
+def _seen(wallet):
+    try: return json.load(open(SEEN_PATH)).get((wallet or "").lower(), [])
+    except Exception: return []
+
+
+def record_recipient(wallet: str | None, target: str | None):
+    """Call only after a transaction was released to the client (ALLOW, or CONFIRM that the user accepted)."""
+    if not wallet or not target: return
+    try:
+        try: data = json.load(open(SEEN_PATH))
+        except Exception: data = {}
+        lst = data.setdefault(wallet.lower(), [])
+        if target.lower() not in lst: lst.append(target.lower())
+        os.makedirs(os.path.dirname(SEEN_PATH), exist_ok=True); json.dump(data, open(SEEN_PATH, "w"))
+    except Exception:
+        pass
+
+
 def guard_transaction(prompt: str, intent: dict, tx_params: dict, from_address: str | None = None) -> dict:
     """Run ITCG on the unsigned tx. Never raises: on internal error returns CONFIRM (fail-safe)."""
     from app.blockchain import erc20
@@ -25,7 +45,8 @@ def guard_transaction(prompt: str, intent: dict, tx_params: dict, from_address: 
         net = normalize_network(intent.get("network"))
         known = erc20.known_tokens_for_network(net)
         chain_ids = {k: v["chain_id"] for k, v in NETWORKS.items()}
-        res = tx_guard.verify(prompt or "", intent, tx_params, known_tokens=known, chain_ids=chain_ids, address_book=_address_book(from_address))
+        res = tx_guard.verify(prompt or "", intent, tx_params, known_tokens=known, chain_ids=chain_ids, address_book=_address_book(from_address),
+                             seen_recipients=_seen(from_address) if STRICT_NEW_RECIPIENT else None)
         by_chain = {v["chain_id"]: k for k, v in NETWORKS.items()}
         by_addr = {m["address"].lower(): (s, m["decimals"]) for s, m in known.items()}
         return {"decision": res.decision, "summary": tx_guard.describe(tx_params, by_chain, by_addr),
@@ -50,14 +71,10 @@ def _balance_ok(n: str, intent: dict, from_address: str, is_token: bool, amount:
 def pick_network(intent: dict, from_address: str, networks=("ethereum", "arbitrum", "optimism", "polygon", "bsc")) -> dict:
     """ICS-M selection used when the user did not name a network. Returns {"network", "explanation", "excluded"}."""
     from app.blockchain.gas_oracle import resolve_tier
-    from app.services.chain_selector import candidates_from_live
+    from app.services.chain_selector import candidates_from_live, select_chain, usd_value
     tier = resolve_tier(intent.get("priority"), intent.get("gas_mode"))
-    is_token = str(intent.get("action", "")).lower() in ("transfer_token", "send_token", "approve_token")
-    amount = float(intent.get("amount") or 0)
     cands = candidates_from_live(intent, from_address, list(networks))
-    for c in cands:                                   # replace the constant 60 s and fill the balance flag
-        c.conf_time_s = TIER_BLOCKS[tier] * BLOCK_TIME_S.get(c.network, 12.0)
-        c.balance_ok = c.healthy and c.asset_supported and _balance_ok(c.network, intent, from_address, is_token, amount)
-    usd_amount = float(intent.get("amount_usd") or amount)      # for USD-valued assets pass amount_usd if known
-    sel = select_chain(cands, tier, usd_amount, normalization="materiality")
-    return {"network": sel.network, "explanation": sel.explanation, "excluded": sel.excluded}
+    value, assumed = usd_value(intent)
+    sel = select_chain(cands, tier, value, normalization="materiality")
+    note = f" (transfer value could not be priced; assumed ${value:.0f})" if assumed else ""
+    return {"network": sel.network, "explanation": sel.explanation + note, "excluded": sel.excluded}

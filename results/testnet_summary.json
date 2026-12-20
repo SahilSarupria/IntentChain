@@ -1,0 +1,63 @@
+{
+ "requests": 30,
+ "broadcast": 30,
+ "success": 30,
+ "success_rate_pct": 100.0,
+ "success_ci95_pct": [
+  88.6,
+  100.0
+ ],
+ "build_error": 0,
+ "blocked": 0,
+ "confirm_s_median": 9.934999999999999,
+ "confirm_s_p95": 13.14,
+ "build_ms_median": 2243.0,
+ "gas_used_over_estimate_median": 0.986542328259182,
+ "fee_paid_over_quoted_max_median": 0.9865422941574117,
+ "by_tier": {
+  "cheapest": {
+   "n": 10,
+   "confirm_s_median": 10.295
+  },
+  "standard": {
+   "n": 10,
+   "confirm_s_median": 9.725
+  },
+  "fastest": {
+   "n": 10,
+   "confirm_s_median": 9.605
+  }
+ },
+ "by_kind": {
+  "native": {
+   "n": 30,
+   "success": 30,
+   "gas_used_median": 204600.0
+  },
+  "erc20": {
+   "n": 0,
+   "success": 0,
+   "gas_used_median": null
+  }
+ },
+ "guard_negative": [
+  {
+   "case": "burn address",
+   "http": 409,
+   "tx_params_in_response": false,
+   "requires_confirmation": false
+  },
+  {
+   "case": "reserved low address",
+   "http": 200,
+   "tx_params_in_response": true,
+   "requires_confirmation": false
+  },
+  {
+   "case": "DEX router as recipient (expect CONFIRM, not sent)",
+   "http": 200,
+   "tx_params_in_response": false,
+   "requires_confirmation": true
+  }
+ ]
+}

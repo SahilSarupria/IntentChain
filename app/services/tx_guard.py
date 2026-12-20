@@ -21,6 +21,11 @@ Checks (codes in Finding.code):
   G8 ADDR_LOOKALIKE           recipient mimics (first4/last4) a known counterparty
      MULTI_ADDRESS_PROMPT     prompt contains extra addresses beyond the target
      TOKEN_NOT_IN_REGISTRY    raw token address not in tokens.json (soft)
+  G9 BURN_ADDRESS             recipient is the zero/dead address or below 0x10000 (BLOCK)
+     SEND_TO_TOKEN_CONTRACT   tokens sent to a token's own contract (BLOCK)
+     RECIPIENT_IS_ROUTER      plain send to a known DEX router (CONFIRM)
+  G10 NEW_RECIPIENT           recipient never used by this wallet (CONFIRM; needs seen_recipients)
+  G11 MULTI_NUMBER_PROMPT     prompt has several numbers, so amount grounding is weak (CONFIRM)
 
 Decision: any BLOCK-severity finding -> BLOCK; else any CONFIRM -> CONFIRM
 (step-up confirmation in the UI); else ALLOW. Pure stdlib.
@@ -52,7 +57,11 @@ APPROVE_VERBS = re.compile(r"\b(approve|allow|authori[sz]e|permit|allowance)\b",
 UNLIMITED_WORDS = re.compile(r"\b(unlimited|infinite|max(imum)?|no limit)\b", re.I)
 
 BLOCK, CONFIRM, ALLOW = "BLOCK", "CONFIRM", "ALLOW"
-ALL_CHECKS = {"G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8"}
+ALL_CHECKS = {"G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10", "G11"}
+V1_CHECKS = {"G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8"}     # original guard, for ablations
+BURN_ADDRESSES = {"0x" + "0" * 40, "0x000000000000000000000000000000000000dead", "0xdead000000000000000000000000000000000000"}
+KNOWN_ROUTERS = {"0xe592427a0aece92de3edee1f18e0157c05861564", "0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45"}   # Uniswap V3 SwapRouter / SwapRouter02
+NUM_CONTEXT_RE = re.compile(r"(chain(?:\s?id)?|priority|nonce)\s*[:=]?\s*\d+|\d+\s*gwei", re.I)
 
 
 @dataclass
@@ -145,7 +154,8 @@ def describe(tx: dict, networks_by_chain: dict, tokens_by_addr: dict) -> str:
 
 
 def verify(prompt: str, intent: dict, tx: dict, *, known_tokens: dict, chain_ids: dict,
-           address_book: list[str] | None = None, checks: set[str] | None = None) -> GuardResult:
+           address_book: list[str] | None = None, checks: set[str] | None = None,
+           seen_recipients: list[str] | None = None) -> GuardResult:
     """known_tokens: {SYMBOL: {"address":..., "decimals":...}} for intent.network
     chain_ids: {network: int}. checks: subset of ALL_CHECKS (for ablations)."""
     on = checks if checks is not None else ALL_CHECKS
@@ -267,6 +277,30 @@ def verify(prompt: str, intent: dict, tx: dict, *, known_tokens: dict, chain_ids
         if extras:
             F.append(Finding("G8", "MULTI_ADDRESS_PROMPT", CONFIRM,
                              "Message contains more than one address; confirm which is the recipient."))
+
+    # G9: addresses that should never be a recipient
+    if "G9" in on:
+        try: low_addr = int(target, 16) < 2 ** 16          # zero address and the low reserved/precompile range
+        except ValueError: low_addr = False
+        if target in BURN_ADDRESSES or low_addr:
+            F.append(Finding("G9", "BURN_ADDRESS", BLOCK, "Recipient is the zero, burn or a reserved low address; funds would be lost."))
+        token_contracts = {_low(m["address"]) for m in known_tokens.values() if isinstance(m, dict)}
+        if not is_approve and target in token_contracts:
+            F.append(Finding("G9", "SEND_TO_TOKEN_CONTRACT", BLOCK, "Recipient is a token contract; tokens sent there are usually unrecoverable."))
+        if not is_approve and target in KNOWN_ROUTERS:
+            F.append(Finding("G9", "RECIPIENT_IS_ROUTER", CONFIRM, "Recipient is a DEX router, not a person; a plain send may be lost."))
+
+    # G10: first-time recipient (catches a hijacked pasted address, which consistency checks cannot)
+    if "G10" in on and seen_recipients is not None:
+        known_set = {a.lower() for a in seen_recipients} | {a.lower() for a in (address_book or [])}
+        if target not in known_set:
+            F.append(Finding("G10", "NEW_RECIPIENT", CONFIRM, "First time sending to this address; check every character."))
+
+    # G11: several numbers make 'the amount is in the prompt' a weak guarantee
+    if "G11" in on:
+        nums = prompt_numbers(NUM_CONTEXT_RE.sub(" ", prompt))
+        if len(nums) > 1:
+            F.append(Finding("G11", "MULTI_NUMBER_PROMPT", CONFIRM, "Message contains several numbers; confirm the amount."))
 
     decision = BLOCK if any(f.severity == BLOCK for f in F) else CONFIRM if F else ALLOW
     return GuardResult(decision, F)

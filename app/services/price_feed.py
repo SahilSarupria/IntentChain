@@ -14,6 +14,7 @@ import requests
 _SYMBOL_TO_ID = {
     "ETH": "ethereum",
     "MATIC": "matic-network",
+    "POL": "polygon-ecosystem-token",
     "BNB": "binancecoin",
 }
 

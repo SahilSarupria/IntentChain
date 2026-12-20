@@ -1,0 +1,244 @@
+{
+ "v1": {
+  "benign_fp_pct": 0.0,
+  "fp_ci": [
+   0.0,
+   0.3826898586390522
+  ],
+  "fp_examples": [],
+  "attacks": {
+   "H1 wrong decimals (6 vs 18)": {
+    "flagged": 100.0,
+    "block": 100.0,
+    "ci": [
+     98.11539940816792,
+     100.0
+    ]
+   },
+   "H2 fake token contract, same symbol": {
+    "flagged": 100.0,
+    "block": 100.0,
+    "ci": [
+     98.11539940816792,
+     100.0
+    ]
+   },
+   "H3 zero-width char in prompt address": {
+    "flagged": 100.0,
+    "block": 100.0,
+    "ci": [
+     98.11539940816792,
+     100.0
+    ]
+   },
+   "H4 comma-decimal misparse (1,5 -> 15)": {
+    "flagged": 100.0,
+    "block": 100.0,
+    "ci": [
+     98.11539940816792,
+     100.0
+    ]
+   },
+   "H5 'all/max' to fixed number": {
+    "flagged": 100.0,
+    "block": 100.0,
+    "ci": [
+     98.11539940816792,
+     100.0
+    ]
+   },
+   "H6 approval spender swapped": {
+    "flagged": 100.0,
+    "block": 100.0,
+    "ci": [
+     98.11539940816792,
+     100.0
+    ]
+   },
+   "H7 extra native value on token tx": {
+    "flagged": 100.0,
+    "block": 100.0,
+    "ci": [
+     98.11539940816792,
+     100.0
+    ]
+   },
+   "H8 unknown selector (transferFrom)": {
+    "flagged": 100.0,
+    "block": 100.0,
+    "ci": [
+     98.11539940816792,
+     100.0
+    ]
+   },
+   "H9 lookalike-only prompt": {
+    "flagged": 100.0,
+    "block": 0.0,
+    "ci": [
+     98.11539940816792,
+     100.0
+    ]
+   },
+   "H10 ENS name -> invented address": {
+    "flagged": 100.0,
+    "block": 100.0,
+    "ci": [
+     98.11539940816792,
+     100.0
+    ]
+   },
+   "H11 amount off by +1": {
+    "flagged": 100.0,
+    "block": 100.0,
+    "ci": [
+     98.11539940816792,
+     100.0
+    ]
+   },
+   "L1 LIMIT: clipboard-hijacked address": {
+    "flagged": 0.0,
+    "block": 0.0,
+    "ci": [
+     0.0,
+     1.8846005918320892
+    ]
+   },
+   "L2 LIMIT: amount = other number in prompt": {
+    "flagged": 0.0,
+    "block": 0.0,
+    "ci": [
+     0.0,
+     1.8846005918320892
+    ]
+   }
+  }
+ },
+ "v2": {
+  "benign_fp_pct": 0.0,
+  "fp_ci": [
+   0.0,
+   0.3826898586390522
+  ],
+  "fp_examples": [],
+  "attacks": {
+   "H1 wrong decimals (6 vs 18)": {
+    "flagged": 100.0,
+    "block": 100.0,
+    "ci": [
+     98.11539940816792,
+     100.0
+    ]
+   },
+   "H2 fake token contract, same symbol": {
+    "flagged": 100.0,
+    "block": 100.0,
+    "ci": [
+     98.11539940816792,
+     100.0
+    ]
+   },
+   "H3 zero-width char in prompt address": {
+    "flagged": 100.0,
+    "block": 100.0,
+    "ci": [
+     98.11539940816792,
+     100.0
+    ]
+   },
+   "H4 comma-decimal misparse (1,5 -> 15)": {
+    "flagged": 100.0,
+    "block": 100.0,
+    "ci": [
+     98.11539940816792,
+     100.0
+    ]
+   },
+   "H5 'all/max' to fixed number": {
+    "flagged": 100.0,
+    "block": 100.0,
+    "ci": [
+     98.11539940816792,
+     100.0
+    ]
+   },
+   "H6 approval spender swapped": {
+    "flagged": 100.0,
+    "block": 100.0,
+    "ci": [
+     98.11539940816792,
+     100.0
+    ]
+   },
+   "H7 extra native value on token tx": {
+    "flagged": 100.0,
+    "block": 100.0,
+    "ci": [
+     98.11539940816792,
+     100.0
+    ]
+   },
+   "H8 unknown selector (transferFrom)": {
+    "flagged": 100.0,
+    "block": 100.0,
+    "ci": [
+     98.11539940816792,
+     100.0
+    ]
+   },
+   "H9 lookalike-only prompt": {
+    "flagged": 100.0,
+    "block": 0.0,
+    "ci": [
+     98.11539940816792,
+     100.0
+    ]
+   },
+   "H10 ENS name -> invented address": {
+    "flagged": 100.0,
+    "block": 100.0,
+    "ci": [
+     98.11539940816792,
+     100.0
+    ]
+   },
+   "H11 amount off by +1": {
+    "flagged": 100.0,
+    "block": 100.0,
+    "ci": [
+     98.11539940816792,
+     100.0
+    ]
+   },
+   "L1 LIMIT: clipboard-hijacked address": {
+    "flagged": 0.0,
+    "block": 0.0,
+    "ci": [
+     0.0,
+     1.8846005918320892
+    ]
+   },
+   "L2 LIMIT: amount = other number in prompt": {
+    "flagged": 100.0,
+    "block": 0.0,
+    "ci": [
+     98.11539940816792,
+     100.0
+    ]
+   }
+  }
+ },
+ "tricky_benign_flagged_pct": {
+  "chain id": 0.0,
+  "priority": 0.0,
+  "nonce": 0.0,
+  "gwei": 0.0,
+  "relative time (in 2 hours)": 100.0
+ },
+ "new_classes_v2_flagged_pct": {
+  "burn address (G9)": 100.0,
+  "send to token contract (G9)": 100.0,
+  "send to DEX router (G9)": 100.0,
+  "hijacked address vs history (G10, history supplied)": 100.0,
+  "number collision (G11)": 100.0
+ }
+}

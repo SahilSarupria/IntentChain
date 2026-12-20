@@ -121,35 +121,134 @@ def select_chain(cands: list[ChainCandidate], tier: str, amount_usd: float,
     return Selection(best[0], ranked, excluded, (w_c, w_t, w_r), expl)
 
 
-def candidates_from_live(intent: dict, from_address: str, networks: list[str]) -> list[ChainCandidate]:
-    """Wiring to the existing modules (UNTESTED against live RPCs in the
-    paper's sandbox -- it needs network access). Imports are local so the
-    selector itself stays dependency-free."""
+# ---------------------------------------------------------------------------------------------
+# Live wiring. ONE fee definition shared with the replay experiments (experiments/replay_selection.py):
+#   quote = est_gas x (base_fee + tier_tip_percentile x tier_mult)  [gasPrice if no base fee]  (+ OP L1 data fee on Optimism)
+# so what was evaluated is what runs. Verified against every saved snapshot by experiments/test_live_equals_replay.py.
+# ---------------------------------------------------------------------------------------------
+TIER_FEE = {"cheapest": dict(pi="tip_p10_wei", mult=1.0, blocks=3), "standard": dict(pi="tip_p50_wei", mult=1.1, blocks=2), "fastest": dict(pi="tip_p90_wei", mult=1.25, blocks=1)}
+BLOCK_TIME_FALLBACK_S = {"ethereum": 12.0, "sepolia": 12.0, "polygon": 2.0, "arbitrum": 0.27, "optimism": 2.0, "bsc": 0.45}
+BLOCK_SPAN = {"ethereum": 20, "arbitrum": 400, "optimism": 60, "polygon": 60, "bsc": 60, "sepolia": 20}   # blocks back used to measure block time
+STABLES = {"USDC", "USDT", "DAI", "BUSD", "USDC.E", "USDBC"}
+DEFAULT_VALUE_USD = 100.0      # used only when the transfer value cannot be priced (unknown token); the explanation says so
+OP_ORACLE = "0x420000000000000000000000000000000000000F"
+
+
+def quote_row(row: dict, tier: str, is_token: bool, price_usd: float, network: str | None = None) -> tuple[float, float, float]:
+    """(fee_usd, conf_time_s, fee_native). `row` uses the collector's field names; missing values count as 0."""
+    f = lambda k: float(row.get(k) or 0.0)
+    t = TIER_FEE[tier]
+    base, gp, tip = f("base_fee_wei"), f("gas_price_wei"), f(t["pi"]) * t["mult"]
+    unit = base + tip if base > 0 else gp
+    gas = f("est_gas_erc20") if is_token else f("est_gas_native")
+    wei = gas * unit + (f("op_l1_fee_wei") if (network or row.get("network")) == "optimism" else 0.0)
+    return wei * 1e-18 * price_usd, t["blocks"] * f("avg_block_time_s"), wei * 1e-18
+
+
+_snap_cache: dict = {}
+_snap_lock = __import__("threading").Lock()
+FEE_TTL_S, SLOW_TTL_S = 5.0, 120.0     # fee fields refreshed every 5 s; gas-estimate probes and block time every 2 min
+
+
+def live_row(n: str) -> dict:
+    """Builds the same fields the collector recorded, from the live RPC (cached, thread-safe)."""
+    import time
+    from app.blockchain.rpc import get_w3
+    from app.blockchain import erc20
+    now = time.monotonic()
+    with _snap_lock:
+        hit = _snap_cache.get(n)
+        if hit and now - hit["t_fast"] < FEE_TTL_S and now - hit["t_slow"] < SLOW_TTL_S:
+            return hit["row"]
+        reused = bool(hit) and now - hit["t_slow"] < SLOW_TTL_S
+        slow = hit["slow"] if reused else None
+        t_slow_old = hit["t_slow"] if reused else None
+    w3 = get_w3(n)
+    row = {"network": n}
+    latest = w3.eth.get_block("latest")
+    row["base_fee_wei"] = latest.get("baseFeePerGas") or 0
+    try:
+        fh = w3.eth.fee_history(20, "latest", [10, 50, 90]); rw = [r for r in fh.get("reward", []) if r]
+        for i, k in enumerate(("tip_p10_wei", "tip_p50_wei", "tip_p90_wei")):
+            row[k] = int(sum(r[i] for r in rw) / len(rw)) if rw else 0
+    except Exception:
+        row.update(tip_p10_wei=0, tip_p50_wei=0, tip_p90_wei=0)
+    try: row["gas_price_wei"] = w3.eth.gas_price
+    except Exception: row["gas_price_wei"] = 0
+    if slow is None:
+        slow = {}
+        try:
+            span = BLOCK_SPAN.get(n, 60); old = w3.eth.get_block(max(1, latest["number"] - span))
+            slow["avg_block_time_s"] = (latest["timestamp"] - old["timestamp"]) / span
+        except Exception:
+            slow["avg_block_time_s"] = BLOCK_TIME_FALLBACK_S.get(n, 12.0)
+        dead, one = "0x000000000000000000000000000000000000dEaD", "0x0000000000000000000000000000000000000001"
+        try: slow["est_gas_native"] = int(w3.eth.estimate_gas({"from": dead, "to": one, "value": 0}))
+        except Exception: slow["est_gas_native"] = 21_000
+        try:
+            addr, _ = erc20.resolve_token_address(n, "USDC")
+            data = "0xa9059cbb" + one[2:].rjust(64, "0") + "0" * 64
+            slow["est_gas_erc20"] = int(w3.eth.estimate_gas({"from": dead, "to": addr, "data": data})) if addr else 65_000
+        except Exception: slow["est_gas_erc20"] = 65_000
+        if n == "optimism":
+            try:
+                payload = "00" * 110
+                cd = "0x49948e0e" + (32).to_bytes(32, "big").hex() + (110).to_bytes(32, "big").hex() + payload.ljust(((len(payload) + 63) // 64) * 64, "0")
+                slow["op_l1_fee_wei"] = int(w3.eth.call({"to": OP_ORACLE, "data": cd}).hex(), 16)
+            except Exception: slow["op_l1_fee_wei"] = 0
+    row.update(slow)
+    with _snap_lock:
+        _snap_cache[n] = {"t_fast": time.monotonic(), "t_slow": t_slow_old if t_slow_old is not None else time.monotonic(), "row": row, "slow": slow}
+    return row
+
+
+def usd_value(intent: dict) -> tuple[float, bool]:
+    """USD value of the transfer. Returns (value, assumed): assumed=True if the token could not be priced."""
+    from app.services.price_feed import get_native_usd_price
+    amt = float(intent.get("amount") or 0); sym = str(intent.get("token") or "").upper()
+    if sym in STABLES: return amt, False
+    px = get_native_usd_price(sym)
+    if px: return amt * px, False
+    return DEFAULT_VALUE_USD, True
+
+
+def _one_candidate(n: str, intent: dict, from_address: str, tier: str, is_token: bool, amount: float) -> ChainCandidate:
     from app.blockchain.rpc import get_w3, is_connected
-    from app.blockchain.gas_oracle import compute_gas_strategies, resolve_tier
     from app.blockchain import erc20
     from app.config.networks import get_network_config
-    from app.services.price_feed import estimate_usd_cost
+    from app.services.price_feed import get_native_usd_price
+    cfg = get_network_config(n)
+    up = is_connected(n)
+    cand = ChainCandidate(network=n, fee_usd=float("inf"), conf_time_s=60.0, healthy=up, balance_ok=False)
+    if not up: return cand
+    try:
+        row = live_row(n)
+        price = get_native_usd_price(cfg["native"])
+        if price is None: raise RuntimeError("no price")
+        cand.fee_usd, cand.conf_time_s, fee_native = quote_row(row, tier, is_token, price, n)
+    except Exception:
+        cand.healthy = False; return cand            # cannot quote -> treat as unhealthy for this request
+    w3 = get_w3(n)
+    try:
+        if is_token:
+            addr, dec = erc20.resolve_token_address(n, intent.get("token"))
+            cand.asset_supported = addr is not None
+            cand.balance_ok = bool(addr) and from_address and float(erc20.get_token_balance(w3, addr, from_address, dec)["balance"]) >= amount \
+                and float(erc20.get_native_balance(w3, from_address)) >= fee_native
+        else:
+            cand.asset_supported = str(intent.get("token", "")).upper() == cfg["native"]
+            cand.balance_ok = cand.asset_supported and bool(from_address) and float(erc20.get_native_balance(w3, from_address)) >= amount + fee_native
+    except Exception:
+        cand.balance_ok = False
+    return cand
 
+
+def candidates_from_live(intent: dict, from_address: str, networks: list[str]) -> list[ChainCandidate]:
+    """Candidates for the live request path; per-chain RPC work runs in parallel."""
+    from concurrent.futures import ThreadPoolExecutor
+    from app.blockchain.gas_oracle import resolve_tier
     tier = resolve_tier(intent.get("priority"), intent.get("gas_mode"))
     is_token = str(intent.get("action", "")).lower() in ("transfer_token", "send_token", "approve_token")
-    gas_units = 65_000 if is_token else 21_000
-    out = []
-    for n in networks:
-        cfg = get_network_config(n)
-        up = is_connected(n)
-        cand = ChainCandidate(network=n, fee_usd=float("inf"), conf_time_s=60.0, healthy=up)
-        if up:
-            w3 = get_w3(n)
-            tiers = compute_gas_strategies(w3)["tiers"]
-            fee_gwei = tiers[tier].get("max_fee_gwei", tiers[tier].get("gas_price_gwei"))
-            usd = estimate_usd_cost(gas_units, fee_gwei, cfg["native"])
-            cand.fee_usd = usd if usd is not None else float("inf")
-            if is_token:
-                addr, _ = erc20.resolve_token_address(n, intent.get("token"))
-                cand.asset_supported = addr is not None
-            else:
-                cand.asset_supported = str(intent.get("token", "")).upper() == cfg["native"]
-            # balance_ok: compare erc20.get_token_balance / get_native_balance with amount + gas
-        out.append(cand)
-    return out
+    amount = float(intent.get("amount") or 0)
+    with ThreadPoolExecutor(max_workers=len(networks)) as ex:
+        return list(ex.map(lambda n: _one_candidate(n, intent, from_address, tier, is_token, amount), networks))

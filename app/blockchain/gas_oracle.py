@@ -90,7 +90,27 @@ def _legacy_gas_price_strategies(w3: Web3) -> dict:
     return out
 
 
+import threading as _th, time as _time
+_FEE_TTL_S = float(__import__("os").environ.get("FEE_CACHE_TTL_S", "4"))     # 0 disables; fee data older than this is refetched
+_fee_cache: dict = {}
+_fee_lock = _th.Lock()
+
+
 def compute_gas_strategies(w3: Web3) -> dict:
+    """Cached wrapper: concurrent requests within FEE_CACHE_TTL_S reuse one RPC round (get_block + fee_history)."""
+    key = id(w3)
+    now = _time.monotonic()
+    with _fee_lock:
+        hit = _fee_cache.get(key)
+        if hit and _FEE_TTL_S > 0 and now - hit[0] < _FEE_TTL_S:
+            return hit[1]
+    res = _compute_gas_strategies_uncached(w3)
+    with _fee_lock:
+        _fee_cache[key] = (now, res)
+    return res
+
+
+def _compute_gas_strategies_uncached(w3: Web3) -> dict:
     """
     Returns:
     {
